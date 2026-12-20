@@ -1,5 +1,9 @@
 const PLACE_ID = 'ChIJF94WEwDVwkcRpB4gPela0dE';
 
+// Seuls les avis notés au moins MIN_RATING étoiles sont affichés sur le site.
+// La note globale (rating) reste celle calculée par Google sur l'ensemble des avis.
+const MIN_RATING = 4;
+
 export type GoogleReview = {
   authorName: string;
   authorUrl?: string;
@@ -27,6 +31,7 @@ export async function getGoogleReviews(maxReviews = 6): Promise<GoogleReviewsDat
     if (!data.reviews?.length) return null;
 
     const reviews: GoogleReview[] = data.reviews
+      .filter((review: { rating?: number }) => (review.rating ?? 0) >= MIN_RATING)
       .slice(0, maxReviews)
       .map(
         (review: {
@@ -43,6 +48,8 @@ export async function getGoogleReviews(maxReviews = 6): Promise<GoogleReviewsDat
           text: review.text?.text || '',
         })
       );
+
+    if (!reviews.length) return null;
 
     return { rating: data.rating || 0, reviews };
   } catch {
